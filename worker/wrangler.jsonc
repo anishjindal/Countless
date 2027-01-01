@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "countless-photo-reader",
+  "main": "photo-reader.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // No id here: Cloudflare makes the store when it is first deployed.
+  "kv_namespaces": [{ "binding": "LIMITS" }]
+}

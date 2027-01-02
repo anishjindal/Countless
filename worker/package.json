@@ -6,8 +6,7 @@
   "devDependencies": { "wrangler": "^4.177.0" },
   "cloudflare": {
     "bindings": {
-      "ANTHROPIC_API_KEY": { "description": "The key you made in the Claude Console. Cloudflare keeps it secret." },
-      "LIMITS": { "description": "Counts photos per day, so nobody can run up your bill." }
+      "ANTHROPIC_API_KEY": { "description": "The key you made in the Claude Console. Cloudflare keeps it secret." }
     }
   }
 }

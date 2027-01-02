@@ -1,6 +1,8 @@
 // The Countless photo reader, a Cloudflare Worker. It holds the Anthropic API key so the page never has to.
-// Settings in Cloudflare: secret ANTHROPIC_API_KEY, and a KV namespace bound as LIMITS.
+// Settings in Cloudflare: secret ANTHROPIC_API_KEY. The daily counts live in the Limits class below, bound as LIMITS.
 // It only accepts a meal photo, and always asks the fixed questions in prompt.json, so it can't be used as a general AI.
+import { DurableObject } from 'cloudflare:workers';
+
 const SITE = 'https://anishjindal.github.io';
 const PROMPT = SITE + '/Countless/prompt.json';
 const MODEL = 'claude-opus-5-6';
@@ -12,16 +14,28 @@ const reply = (status, body) => new Response(typeof body === 'string' ? body : J
   headers: { 'content-type': 'application/json', 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', vary: 'origin' },
 });
 
-// Counts are approximate under heavy load. The prepaid balance on the Anthropic account is the hard limit.
+// One counter for the whole site. It handles one request at a time, so a burst of requests can't slip past the limits.
+// It keeps today's counts only, and a visitor is a scrambled code, never an address.
+export class Limits extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS used (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))');
+  }
+  take(day, who) {
+    this.sql.exec('DELETE FROM used WHERE day <> ?', day);
+    const used = k => this.sql.exec('SELECT n FROM used WHERE day = ? AND who = ?', day, k).toArray()[0]?.n ?? 0;
+    if (used('all') >= PER_DAY || used(who) >= PER_VISITOR) return false;
+    for (const k of ['all', who]) this.sql.exec('INSERT INTO used VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1', day, k);
+    return true;
+  }
+}
+
 async function allowed(env, request) {
   const day = new Date().toISOString().slice(0, 10);
   const raw = new TextEncoder().encode(day + env.ANTHROPIC_API_KEY + request.headers.get('cf-connecting-ip'));
   const who = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
-  const keys = [`all:${day}`, `one:${day}:${who}`];
-  const [all, one] = (await Promise.all(keys.map(k => env.LIMITS.get(k)))).map(Number);
-  if (all >= PER_DAY || one >= PER_VISITOR) return false;
-  await Promise.all([[keys[0], all], [keys[1], one]].map(([k, n]) => env.LIMITS.put(k, String(n + 1), { expirationTtl: 172800 })));
-  return true;
+  return env.LIMITS.get(env.LIMITS.idFromName('site')).take(day, who);
 }
 
 export default {

@@ -5,6 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
-  // No id here: Cloudflare makes the store when it is first deployed.
-  "kv_namespaces": [{ "binding": "LIMITS" }]
+  // Counts photos per day, so nobody can run up the bill.
+  "durable_objects": { "bindings": [{ "name": "LIMITS", "class_name": "Limits" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limits"] }]
 }

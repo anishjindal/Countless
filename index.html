@@ -88,20 +88,20 @@ button{cursor:pointer;font-weight:500;touch-action:manipulation}button:disabled{
 <div id="left">
  <header id="again" hidden><button class="lnk">New meal</button></header>
  <section class="intro" id="v-home"><h2 class="lead">Countless</h2><p id="line">Take a photo of your meal, know your carbs, and count less.</p>
-  <div class="row"><a class="go" id="inclaude" href="https://claude.ai/artifact/3H144eM1DdqxHf3jMsJ4En">Add a photo</a><button class="go alt" id="byhand">Add foods by hand</button><span class="row" id="photos" hidden><button class="go" id="shoot">Take a photo</button><button class="go alt" id="pick">Choose a photo</button></span></div>
-  <p class="s" id="nophoto">Photos open in Claude. You need a Claude account.</p>
+  <div class="row"><a class="go" id="inclaude" href="https://claude.ai/artifact/3H144eM1DdqxHf3jMsJ4En">Upload a photo</a><button class="go alt" id="byhand">Search foods</button><span class="row" id="photos" hidden><button class="go" id="shoot">Take a photo</button><button class="go alt" id="pick">Upload a photo</button></span></div>
+  <p class="s" id="nophoto">Photos open in Claude, with your Claude account.</p>
   <p class="s" id="sent" hidden>Your photo is sent to Claude, an AI made by Anthropic, to be read. This site does not keep it.</p>
   <div id="saved"></div></section>
- <section class="intro" id="v-cam" hidden><h1>Get the whole plate in</h1><p>Hold the camera above it, with a fork beside the food.</p><div class="row"><button class="go" id="snap">Take photo</button><button class="go alt" id="cancel">Cancel</button></div></section>
+ <section class="intro" id="v-cam" hidden><h1>Fit your whole meal in</h1><p>Hold the camera above it, with a fork beside the food.</p><div class="row"><button class="go" id="snap">Take photo</button><button class="go alt" id="cancel">Cancel</button></div></section>
  <section class="intro" id="v-wait" hidden><h1>Reading your photo</h1><p id="wait">This can take a minute.</p><div class="row"><button class="go alt" id="stop">Stop</button></div></section>
- <section id="v-check" hidden style="display:grid;gap:22px"><div style="display:grid;gap:10px"><h2>Check your meal</h2><p class="s" id="note"></p></div>
-  <div><div id="items"></div><div class="row" id="add"><input id="more" type="search" placeholder="Add any food" aria-label="Search for a food to add" autocomplete="off" aria-controls="found"><span class="row" id="quick"></span></div><div id="found" hidden></div></div></section>
- <div id="bar" hidden><div class="row"><button class="go" id="ok">Confirm meal</button><button id="undo" class="lnk" hidden>Undo remove</button><span id="block" class="s" role="status"></span></div></div>
- <section id="v-read" hidden tabindex="-1" style="display:grid;gap:26px;outline:0"><div id="read"><p>Carbs in this meal</p><div id="num"></div><div style="display:grid;gap:14px"><p id="rng"></p><p id="why" hidden></p><div id="scale" aria-hidden="true"></div></div></div>
+ <section id="v-check" hidden style="display:grid;gap:22px"><div style="display:grid;gap:10px"><h2 id="ask">Is this your meal?</h2><p class="s" id="note"></p></div>
+  <div><div id="items"></div><div class="row" id="add"><input id="more" type="search" placeholder="Search for a food" aria-label="Search for a food to add" autocomplete="off" aria-controls="found"><span class="row" id="quick"></span></div><div id="found" hidden></div></div></section>
+ <div id="bar" hidden><div class="row"><button class="go" id="ok">Count carbs</button><button id="undo" class="lnk" hidden>Undo remove</button><span id="block" class="s" role="status"></span></div></div>
+ <section id="v-read" hidden tabindex="-1" style="display:grid;gap:26px;outline:0"><div id="read"><p>Total carbs</p><div id="num"></div><div style="display:grid;gap:14px"><p id="rng"></p><p id="why" hidden></p><div id="scale" aria-hidden="true"></div></div></div>
   <div><div id="rows"></div></div>
   <p class="note" id="fat" hidden></p>
   <p class="note">This is a carb count, not an insulin dose. It hasn’t been tested on real meals.</p>
-  <button class="go alt" id="edit" style="justify-self:start">Edit foods</button><div class="row note"><input id="mname" aria-label="Meal name" placeholder="Name this meal" maxlength="60" style="flex:1 1 150px;min-height:54px"><button id="save" class="go alt">Save</button></div><p id="smsg" class="s" role="status"></p></section>
+  <button class="go alt" id="edit" style="justify-self:start">Change foods</button><div class="row note"><input id="mname" aria-label="Meal name" placeholder="Name this meal" maxlength="60" style="flex:1 1 150px;min-height:54px"><button id="save" class="go alt">Save</button></div><p id="smsg" class="s" role="status"></p></section>
  <p id="msg" role="status" hidden></p>
  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a meal photo" hidden><input type="file" id="cam" accept="image/*" capture="environment" aria-label="Take a meal photo" hidden>
 </div>
@@ -614,7 +614,7 @@ $('quick').innerHTML=[['black-tea','Tea'],['coffee','Coffee'],['bread','Bread'],
 const amt=q=>{const w=Math.floor(q),f={.25:'¼',.5:'½',.75:'¾'}[q-w]||'';return(w||!f?w:'')+f},near5=q=>Math.max(.5,Math.round(q*2)/2);
 const hasIng=i=>i.id||i.est,ingAmt=(i,x)=>{const q=near5(x.q*share(i));return x.u==='half'?(q===1?'half':amt(q/2)):x.u==='half cup'?(q===1?'half a cup':amt(q/2)+' '+plural(q/2,'cup')):amt(q)+' '+plural(q,x.u)};
 function ings(i){if(!hasIng(i))return'';const s=i.ing[i.sel],d=calc(i).d||0;
- return`<p class="s">${i.ing.length?'What was in it?':''}</p><div class="chips">${i.ing.map((x,n)=>`<button data-i="${n}" aria-pressed="${!!x.on}">${esc(x.n)}</button>`).join('')}<button data-a="addi" aria-expanded="${!!i.adding}">Add ingredient</button></div>${s?.on?`<div class="row amt"><span>${esc(s.n)}, ${esc(ingAmt(i,s))}</span><span class="step"><button data-a="idn" aria-label="Less ${esc(s.n)}">−</button><button data-a="iup" aria-label="More ${esc(s.n)}">+</button></span></div>`:''}${i.adding?`<input data-a="inq" type="search" autocomplete="off" placeholder="Sugar, potato, beans" aria-label="Search for an ingredient"><div class="hits"></div>`:''}<p class="s dl" role="status">${Math.abs(d)>=.5?`${d>0?'Adds':'Takes off'} ${r0(Math.abs(d))} g`:''}</p>`}
+ return`<p class="s">${i.ing.length?'What’s in it?':''}</p><div class="chips">${i.ing.map((x,n)=>`<button data-i="${n}" aria-pressed="${!!x.on}">${esc(x.n)}</button>`).join('')}<button data-a="addi" aria-expanded="${!!i.adding}">Add ingredient</button></div>${s?.on?`<div class="row amt"><span>${esc(s.n)}, ${esc(ingAmt(i,s))}</span><span class="step"><button data-a="idn" aria-label="Less ${esc(s.n)}">−</button><button data-a="iup" aria-label="More ${esc(s.n)}">+</button></span></div>`:''}${i.adding?`<input data-a="inq" type="search" autocomplete="off" placeholder="Sugar, potato, beans" aria-label="Search for an ingredient"><div class="hits"></div>`:''}<p class="s dl" role="status">${Math.abs(d)>=.5?`${d>0?'Adds':'Takes off'} ${r0(Math.abs(d))} g`:''}</p>`}
 const redo=(i,el)=>{el.innerHTML=ings(i);check()};
 let ih=[];function findIng(t){const q=words(t);if(!q.length)return[];const own=ING.filter(x=>q.every(k=>words(x[1]).some(w=>w.startsWith(k)))).map(x=>ingOf(x,1,0,1));
  return[...own,...search(t,8).filter(z=>z.x&&!own.some(o=>o.n===z.name)).map(z=>{const[u,g]=z.x[4][0];return ingOf([0,z.name,z.x[2],u,g],1,0,1)})].slice(0,6)}
@@ -662,7 +662,7 @@ function reading(){const t=sum(st.items),rows=st.items.map(i=>({...calc(i),l:lab
 
  $('fat').hidden=t.fat<35;if(t.fat>=35)$('fat').innerHTML=`About ${r0(t.fat)} g of fat. Glucose can rise a few hours later.`}
 const top0=()=>{if(innerWidth>=880||st.view!=='read')scrollTo(0,0);else $('left').scrollIntoView()};
-function set(items,src){run++;ctl?.abort();ctl=null;st.items=items;st.src=src;gone=null;say('');go(()=>{draw(false);view('check');top0();suggest()})}
+function set(items,src){run++;ctl?.abort();ctl=null;st.items=items;st.src=src;$('ask').textContent=items.length?'Is this your meal?':'What are you eating?';gone=null;say('');go(()=>{draw(false);view('check');top0();suggest()})}
 // ---- editing
 // the photo's measurement is of everything shown, so it survives a change of food or unit
 const rebase=i=>{if(i.ph&&i.qty>0){i.ph.adj*=i.qty/i.ph.q0;i.ph.q0=i.qty}};
@@ -716,7 +716,7 @@ async function shrink(file){let b;try{b=await createImageBitmap(file)}catch{thro
  return c.toDataURL('image/jpeg',.85).split(',')[1]}
 async function ask(kind,image,signal,foods){let r;try{r=await fetch(READER+'/'+kind+(foods?'?foods='+encodeURIComponent(JSON.stringify(foods)):''),{method:'POST',headers:{'content-type':'text/plain'},body:image,signal})}catch{throw{code:signal.aborted?'cancelled':'offline'}}
  const v=await r.json().catch(()=>null);if(signal.aborted)throw{code:'cancelled'};if(!r.ok||!v)throw{code:v?.code||'invalid_json'};return v}
-$('byhand').onclick=()=>{reset();set([],'Search for each food, then set how much there was.');$('more').focus({preventScroll:true})};
+$('byhand').onclick=()=>{reset();set([],'Search for each food, then set how much.');$('more').focus({preventScroll:true})};
 const ERR={rate_limited:'The photo limit for today has been reached. Try again tomorrow.',busy:'The photo reader is busy. Try again in a minute.',unavailable:'Photo reading is not available right now.',offline:'The photo reader could not be reached. Check your connection.',image_rejected:'That file could not be read. Use a JPEG or PNG.',invalid_json:'The photo could not be read this time. Try it again.',refused:'This photo could not be read. Try another.'};
 // a second, separate measurement of the same photo while the person checks the foods. How far the two differ widens the range.
 async function again(image,items){const a=items.filter(i=>i.ph);if(!a.length)return;const me=run,c=ctl=new AbortController();
@@ -725,7 +725,7 @@ async function again(image,items){const a=items.filter(i=>i.ph);if(!a.length)ret
   a.forEach((i,n)=>{const o=shot(v.m[n]);if(o&&i.ph&&i.id===i.ph.id0&&st.items.includes(i)){const k=share(i);i.ph.r.push(o);i.b0=base(i).c/k}});for(const i of a)sized(i);check()}catch{}}
 async function usePhoto(file){
  if(!file||!PHOTOS)return;reset();const me=run;photo=URL.createObjectURL(file);$('pic').src=photo;$('pic').alt='Your meal';go(()=>{view('wait');top0()});
- const c=ctl=new AbortController();const fail=m=>set([],m+' You can add the foods by hand.');
+ const c=ctl=new AbortController();const fail=m=>set([],m+' You can search for your foods instead.');
  try{const image=await shrink(file);if(me!==run)return;if(c.signal.aborted)throw{code:'cancelled'};const v=await ask('read',image,c.signal);if(me!==run)return;
   const items=v?.food===false?[]:fromPhoto(v);
   if(items.length){set(items,'Fix anything wrong or missing.');again(image,items)}else fail('No food found in this photo.');
@@ -734,7 +734,7 @@ $('file').onchange=$('cam').onchange=e=>usePhoto(e.target.files[0]);$('pick').on
 // Phones open their own camera app through the file input; computers get a live view in the page.
 $('shoot').onclick=async()=>{if(matchMedia('(pointer:coarse)').matches){$('cam').click();return}
  $('shoot').disabled=true;try{const c=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1600}}});reset();cam=c;$('vid').srcObject=c;view('cam')}
- catch{say('The camera is not available here. Choose a photo instead.')}$('shoot').disabled=false};
+ catch{say('The camera is not available here. Upload a photo instead.')}$('shoot').disabled=false};
 $('snap').onclick=()=>{const v=$('vid');if(!v.videoWidth)return;const k=document.createElement('canvas');k.width=v.videoWidth;k.height=v.videoHeight;k.getContext('2d').drawImage(v,0,0);k.toBlob(usePhoto,'image/jpeg',.9)};
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].find(x=>x.type.startsWith('image/'));if(f)usePhoto(f)});
 // ---- saved meals: private to the viewer in the artifact's database, or this browser when that isn't available

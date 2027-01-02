@@ -14,7 +14,7 @@ h1{font-size:clamp(28px,2.6vw,38px)}h2{font-size:clamp(25px,2.2vw,32px)}p{max-wi
 button,select,input{font:inherit;font-size:16px;letter-spacing:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}
 button{cursor:pointer;font-weight:500;touch-action:manipulation}button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.go{background:var(--act);color:var(--acton);border-color:transparent;min-height:54px;padding-inline:26px;font-size:17px;border-radius:6px}@media(max-width:480px){.go{padding-inline:20px}}.go.alt{background:none;color:inherit;border-color:var(--line)}
+.go{background:var(--act);color:var(--acton);border-color:transparent;min-height:54px;padding-inline:26px;font-size:17px;border-radius:6px}@media(max-width:480px){.go{padding-inline:20px}}.go.alt{background:none;color:inherit;border-color:var(--line)}a.go{display:inline-flex;align-items:center;border:1px solid transparent;font-weight:500;text-decoration:none}a.go[hidden]{display:none}
 .lnk{border:0;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}a{color:inherit;text-underline-offset:3px}
 /* one split screen: the work on the left, the photograph on the right */
@@ -87,9 +87,9 @@ button{cursor:pointer;font-weight:500;touch-action:manipulation}button:disabled{
 <main id="app">
 <div id="left">
  <header id="again" hidden><button class="lnk">New meal</button></header>
- <section class="intro" id="v-home"><h2 class="lead">Countless</h2><p id="line">Add the foods in your meal, know your carbs, and count less.</p>
-  <div class="row"><button class="go" id="byhand">Add your meal</button><span class="row" id="photos" hidden><button class="go" id="shoot">Take a photo</button><button class="go alt" id="pick">Choose a photo</button></span></div>
-  <p class="s" id="nophoto">Reading a meal from a photo is not available on this site yet.</p>
+ <section class="intro" id="v-home"><h2 class="lead">Countless</h2><p id="line">Take a photo of your meal, know your carbs, and count less.</p>
+  <div class="row"><a class="go" id="inclaude" href="https://claude.ai/artifact/3H144eM1DdqxHf3jMsJ4En">Add a photo</a><button class="go alt" id="byhand">Add foods by hand</button><span class="row" id="photos" hidden><button class="go" id="shoot">Take a photo</button><button class="go alt" id="pick">Choose a photo</button></span></div>
+  <p class="s" id="nophoto">Photos open in Claude. You need a Claude account.</p>
   <p class="s" id="sent" hidden>Your photo is sent to Claude, an AI made by Anthropic, to be read. This site does not keep it.</p>
   <div id="saved"></div></section>
  <section class="intro" id="v-cam" hidden><h1>Get the whole plate in</h1><p>Hold the camera above it, with a fork beside the food.</p><div class="row"><button class="go" id="snap">Take photo</button><button class="go alt" id="cancel">Cancel</button></div></section>
@@ -707,9 +707,9 @@ function fromPhoto(v){if(!v||!Array.isArray(v.items))throw{code:'invalid_json'};
   const q=Math.min(20,Math.max(.5,Math.round((+x.qty||1)*2)/2)),known=units(by[x.id]).includes(x.unit)&&x.unit!=='grams';
   return partsOf(x.in,seeIn({at,...mk(x.id,q,known?x.unit:undefined,Object.hasOwn(SIZES,x.size)?x.size:'medium',!known?'Check the amount and unit.':low?(c||'Check the food and the amount.'):'')},x.m))})}
 
-// Photos are read by the small server in worker/photo-reader.js. With no address here, photos are off and foods are added by hand.
-const READER='',PHOTOS=!!READER;$('photos').hidden=$('sent').hidden=!PHOTOS;$('byhand').hidden=$('nophoto').hidden=PHOTOS;
-$('line').textContent=PHOTOS?'Take a photo of your meal, know your carbs, and count less.':'Add the foods in your meal, know your carbs, and count less.';if(PHOTOS)$('again').firstChild.textContent='New photo';
+// Photos are read by the small server in worker/photo-reader.js. With no address here, the photo button opens the version of this page in Claude.
+const READER='',PHOTOS=!!READER;$('photos').hidden=$('sent').hidden=!PHOTOS;$('inclaude').hidden=$('byhand').hidden=$('nophoto').hidden=PHOTOS;
+if(PHOTOS)$('again').firstChild.textContent='New photo';
 // a smaller copy of the photo, without its location or other hidden details
 async function shrink(file){let b;try{b=await createImageBitmap(file)}catch{throw{code:'image_rejected'}}
  const k=Math.min(1,1568/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*k));c.height=Math.max(1,Math.round(b.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
